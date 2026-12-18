@@ -1,0 +1,114 @@
+{
+  "model": "Strictly increasing addition chains 1 = a_0 < a_1 < ... < a_n where each step adds two earlier terms (repetition allowed). D denotes doubling a_i = 2*a_{i-1}; A denotes any other legal addition. Cell parameters are d (doublings), f (nondoublings), and b (maximal contiguous A-blocks).",
+  "domain": "All feasible cells (d, f, b) with integers d >= b >= 2 and f >= b for Theorem 1; all feasible finite step words W (unrestricted b) for Theorem 2.",
+  "claims": [
+    {
+      "id": "C1",
+      "locations": [
+        "paper.tex#thm:fixed-word",
+        "paper.tex#sec:proof-fixed"
+      ],
+      "assumptions": "Any feasible finite step word W with greedy endpoint G(W), and any parent history realizing W that deviates at least once from local greediness.",
+      "conclusion": "The deviated endpoint X satisfies 15*X <= 14*G(W). Equality holds iff W contains contiguous DADAA with a single deviation at its 4th letter using parent pair (i-3, i-1), all other steps locally greedy on the actual prefix, and the 5th letter followed by end-of-word or D. Sharp on W=DADAA (14 vs 15).",
+      "evidence_type": "Analytic proof, Lean 4.35.0 formalization, and independent second-stage verification across all 511 words of length 0..8 (337,838 parent histories)",
+      "evidence_files": [
+        "VERIFICATION-RECORD.md"
+      ]
+    },
+    {
+      "id": "C2",
+      "locations": [
+        "paper.tex#thm:main",
+        "paper.tex#sec:proof-main"
+      ],
+      "assumptions": "Regime K0: d >= b >= 2, f = b (k = 0), z = d - b, B = C(d, b), L = (b-1)*C(d-1, b-1).",
+      "conclusion": "M = 2^z * 3^b (greedy 1^[b], count B); S = 8*M/9 (1^[b] with one empty internal gap g_j=0 and exceptional step E=(i-3,i-1) at block j+1, counts (B - C(z+1,b), L, L)).",
+      "evidence_type": "Analytic proof, independent second-stage verification (global + 1,240 histories), and bundled exhaustive replay",
+      "evidence_files": [
+        "TABLES.md",
+        "replay/reference-cells.tsv"
+      ]
+    },
+    {
+      "id": "C3",
+      "locations": [
+        "paper.tex#thm:main",
+        "paper.tex#sec:proof-main"
+      ],
+      "assumptions": "Regime K1: d >= b >= 2, f = b + 1 (k = 1).",
+      "conclusion": "M = 2^z * 3^(b-1) * 5 (greedy 1^[b-1],2, count b*B); S = 14*M/15 (length-2 block at position r>=2 with g_{r-1}=0 and E at its first A, count L).",
+      "evidence_type": "Analytic proof via Theorem 2, independent second-stage verification (global + 20 cells / 2,213,640 histories), and bundled exhaustive replay",
+      "evidence_files": [
+        "TABLES.md",
+        "replay/reference-cells.tsv"
+      ]
+    },
+    {
+      "id": "C4",
+      "locations": [
+        "paper.tex#thm:main",
+        "paper.tex#sec:proof-main"
+      ],
+      "assumptions": "Regime U: d >= b >= 2, b + 2 <= f <= 2*b (2 <= k <= b).",
+      "conclusion": "M = 2^z * 3^(b-k) * 5^k (greedy 1^[b-k],2^[k], count B*C(b,k)); S = 24*M/25 (greedy 1^[b-k+1],2^[k-2],3, count B*b*C(b-1,k-2)). No deviated chain reaches S because 14/15 < 24/25.",
+      "evidence_type": "Analytic recurrence proof, independent second-stage verification (global + 23 cells / 1,251 histories + k=5 two cells / 3,360 histories), and bundled exhaustive replay",
+      "evidence_files": [
+        "TABLES.md",
+        "replay/reference-cells.tsv"
+      ]
+    },
+    {
+      "id": "C5",
+      "locations": [
+        "paper.tex#thm:main",
+        "paper.tex#sec:proof-main"
+      ],
+      "assumptions": "Regimes T1, T2, T3: d >= b >= 2, t = f - 2*b in {1, 2, 3}, C = 2^z * 5^(b-2).",
+      "conclusion": "T1: M=40C (Bb), S=39C (Bb(b-1)); T2: M=65C (Bb), S=64C (B*C(b,2)); T3: M=105C (Bb), S=104C (Bb(b-1)). All achieving chains are purely greedy since 15*S > 14*M.",
+      "evidence_type": "Analytic exchange proof combined with Theorem 2, finite verification, and bundled exhaustive replay",
+      "evidence_files": [
+        "TABLES.md",
+        "replay/reference-cells.tsv"
+      ]
+    },
+    {
+      "id": "C6",
+      "locations": [
+        "paper.tex#thm:main",
+        "paper.tex#sec:proof-main"
+      ],
+      "assumptions": "Regime H: d >= b >= 2, t = f - 2*b >= 4.",
+      "conclusion": "M = 5*C*F_{t+5} (greedy 2^[b-1],t+2, count Bb); S = M - C*F_{t-2} (greedy 2^[b-2],4,t, count B*C(b,2) for t=4 and Bb(b-1) for t>4). All achieving chains are purely greedy with unique parent pairs.",
+      "evidence_type": "Analytic proof, Lean 4.35.0 formalization, independent second-stage verification across 45 cells, and bundled exhaustive replay",
+      "evidence_files": [
+        "TABLES.md",
+        "VERIFICATION-RECORD.md",
+        "replay/reference-cells.tsv"
+      ]
+    },
+    {
+      "id": "C7",
+      "locations": [
+        "paper.tex#tab:sample"
+      ],
+      "assumptions": "69 table entries across 5 families (63 distinct cells, 138 ranks, 1,681 parent histories, 26,158 step parent pairs).",
+      "conclusion": "Exhaustive enumeration from scratch in replay/run.py matches TABLES.md, Table 2 in paper.tex, replay/reference-cells.tsv, and replay/reference-witnesses.jsonl.gz identically under python3 -B and python3 -OB.",
+      "evidence_type": "Deterministic standalone Python replay and SHA-256 manifest verification",
+      "evidence_files": [
+        "check_packet.py",
+        "replay/run.py",
+        "replay/compare.py",
+        "replay/reference-witnesses.jsonl.gz"
+      ]
+    }
+  ],
+  "not_claimed": [
+    "Unconstrained-block maxima (b=1) or third-largest endpoints.",
+    "Minimal addition chain lengths l(n) or shortest-chain counts for a fixed target integer n.",
+    "Priority in the literature for either the unconstrained maximum 2^(d-1)*F_{f+3} or the fixed-b classification, since original pages of Knuth Vol. 2 Section 4.6.3 and Flammenkamp (1999) were not read directly."
+  ],
+  "remaining_obligations": [
+    "Regimes K0, K1, U, and T1-T3 are proved analytically and independently verified computationally, but do not yet have a unified global Lean formalization comparable to regime H and Theorem 2.",
+    "Direct reading of Knuth TAOCP Vol. 2 Section 4.6.3 (Theorem A and exercises) and Flammenkamp (1999) would allow updating the reserved priority statements."
+  ]
+}

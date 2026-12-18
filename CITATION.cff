@@ -1,0 +1,33 @@
+{
+  "cff-version": "1.2.0",
+  "type": "software",
+  "message": "Cite the article and exact supporting-code version.",
+  "title": "Top two endpoints of addition chains with a fixed number of nondoubling blocks",
+  "version": "1.0.0",
+  "authors": [
+    {
+      "family-names": "Takimoto",
+      "given-names": "Tatsuhiko",
+      "affiliation": "Independent researcher"
+    }
+  ],
+  "license": "Apache-2.0",
+  "preferred-citation": {
+    "type": "article",
+    "title": "Top two endpoints of addition chains with a fixed number of nondoubling blocks",
+    "authors": [
+      {
+        "family-names": "Takimoto",
+        "given-names": "Tatsuhiko"
+      }
+    ],
+    "version": "1.0.0",
+    "license": "CC-BY-4.0",
+    "date-released": "2026-12-18",
+    "year": 2026,
+    "month": 12,
+    "url": "https://github.com/tkmt-lab/addition-chain-block-extrema"
+  },
+  "date-released": "2026-12-18",
+  "repository-code": "https://github.com/tkmt-lab/addition-chain-block-extrema"
+}

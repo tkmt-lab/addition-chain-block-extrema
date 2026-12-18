@@ -1,0 +1,16 @@
+{
+  "title": "Top two endpoints of addition chains with a fixed number of nondoubling blocks",
+  "version": "1.0.0",
+  "article_and_claims": {
+    "claims.json": "8da52e885fbc08baf7876d6e08730f7e2636e031283683498e9400ee8761807e",
+    "paper.tex": "05349626a2252d901ddb24c9b8a380f41b1885032a6edcd8f2e0dfa6403bfec9",
+    "paper.pdf": "ead08d6a0ea9cfb6568ec0d0e1d99bf5affd5fb14867c2e163889fea1129c999"
+  },
+  "witnesses": {
+    "TABLES.md": "793a7090f785a23f550b6db120a6b18b9dbb790822124c10da44228769cb9192",
+    "replay/reference-cells.tsv": "e8c97bc7c95d118379fd06d7083712c40d3c2fb763efa2f5274d7e3134a9cf11",
+    "replay/reference-witnesses.jsonl.gz": "a7b36a2ad1647a50253bfc1d7eac7f9517e9bfdeab1953b028abdbfff6c15001"
+  },
+  "build": "Tectonic 0.17.0 (XeTeX), Latin Modern and Computer Modern, A4, 7 pages",
+  "reproduction": "Run python3 -B check_packet.py and python3 -OB check_packet.py from the repository root to verify MANIFEST.sha256, paper.tex Table 2, TABLES.md, and full replay of 138 ranks and 1,681 parent histories. A PDF rebuild can have a different hash."
+}

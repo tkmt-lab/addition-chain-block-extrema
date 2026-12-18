@@ -1,0 +1,347 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\DeclareMathSizes{10}{10}{8}{6}
+\usepackage[hmargin=22mm,vmargin=21mm]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{24,64,94}
+\definecolor{second}{RGB}{152,65,25}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Top two endpoints of addition chains with a fixed number of nondoubling blocks},
+            pdfauthor={Tatsuhiko Takimoto}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\texttt{#1}}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\setlength{\textfloatsep}{12pt plus 2pt minus 3pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 3pt}
+
+\title{Top two endpoints of addition chains\\with a fixed number of nondoubling blocks}
+\author{Tatsuhiko Takimoto\\[3pt]\small Independent researcher}
+\date{\small Version 1.0.0}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider an addition chain starting at $1$ that uses $d$ doublings of the immediately preceding term and $f$ nondoubling steps, where the nondoubling steps form exactly $b$ maximal contiguous blocks and arbitrary earlier pairs of terms may be added at each step.
+Across the entire feasible domain $d\ge b\ge 2$, $f\ge b$, we determine the maximum endpoint $M$, the second-largest distinct endpoint $S$, and all achieving chains---counted by full step words, value sequences, and unordered parent histories.
+Throughout the uniform band $b+2\le f\le 2b$, we obtain $S=\tfrac{24}{25}M$ uniformly and every chain reaching $M$ or $S$ is locally greedy at every step.
+By contrast, when $f=b$ or $f=b+1$, all greedy words achieve $M$, so the runner-up $S$ arises only by deviating from local greediness at a precisely characterized single step ($S=\tfrac{8}{9}M$ for $f=b$ and $S=\tfrac{14}{15}M$ for $f=b+1$).
+For $f>2b$, four explicit Fibonacci regimes close the classification.
+The key tool is a sharp fixed-word deviation bound valid without any block-count restriction: for any feasible step word $W$ with greedy endpoint $G(W)$, every non-greedy parent history realizing $W$ has endpoint $X$ satisfying $15X\le 14\,G(W)$, with equality characterized exactly by a unique deviation inside a contiguous subword \texttt{DADAA}.
+\end{abstract}
+
+\section{Definitions and notation}\label{sec:defs}
+
+An \emph{addition chain} is a strictly increasing sequence of positive integers $1=a_0<a_1<\cdots<a_n$ such that for each step $i\in\{1,\dots,n\}$ there exist indices $0\le p_i\le q_i<i$ with $a_i=a_{p_i}+a_{q_i}$ (allowing $p_i=q_i$).
+We call $(a_0,\dots,a_n)$ a \emph{value sequence}, and the sequence augmented with one chosen unordered parent pair $(p_i,q_i)$ at each step a \emph{parent history}.
+For example, the value sequence $(1,2,3,4)$ admits two parent pairs at its final step: $1+3$ and $2+2$.
+
+A step $i$ is a \emph{doubling}, denoted \texttt{D}, if $a_i=2a_{i-1}$, and a \emph{nondoubling}, denoted \texttt{A}, otherwise.
+In the example $(1,2,3,4)$, the final step is \texttt{A} under either parent pair.
+Since the first step of any nonempty chain must be $a_1=a_0+a_0=2$ (a \texttt{D} with parent $(0,0)$), every nonempty \emph{step word} decomposes uniquely as
+\[
+  W = \texttt{D}\texttt{A}^{\ell_1}\texttt{D}\texttt{A}^{\ell_2}\cdots\texttt{D}\texttt{A}^{\ell_d},
+  \qquad \ell_i \ge 0,
+\]
+where $d\ge 1$ is the number of \texttt{D} steps, $f=\sum_{i=1}^d \ell_i$ is the number of \texttt{A} steps, and $b=\#\{i:\ell_i>0\}$ is the number of maximal contiguous blocks of \texttt{A} steps.
+A zero block ($\ell_i=0$) represents a \texttt{D} immediately followed by another \texttt{D} or ending the word.
+Every configuration $(d,f,b)$ with $d\ge b\ge 2$ and $f\ge b$ is realizable (for instance by choosing $(i-1,i-1)$ at each \texttt{D} and $(i-2,i-1)$ at each \texttt{A}).
+
+At step $i$, choosing the maximum legal next value of the prescribed letter (\texttt{D} or \texttt{A}) from the actual prefix $(a_0,\dots,a_{i-1})$ is called \emph{locally greedy}, denoted \texttt{G}.
+Let $G(W)$ denote the endpoint obtained by choosing \texttt{G} at every step of $W$.
+All chains sharing the same parameters $(d,f,b)$ form a \emph{cell}.
+Without imposing target minimality or shortest-chain constraints, we list the distinct integers achieved as endpoints in a cell in strictly decreasing order: the largest is $M$, and the second-largest is $S$.
+
+\section{Main theorems}\label{sec:theorems}
+
+Let $d\ge b\ge 2$ and $f\ge b$ be integers, and set
+\begin{align*}
+  z &= d-b,\qquad k = f-b,\qquad t = f-2b = k-b,\\
+  B &= \binom{d}{b},\qquad L = (b-1)\binom{d-1}{b-1},\qquad C = 2^z 5^{b-2}.
+\end{align*}
+Define Fibonacci numbers by $F_0=0$, $F_1=1$, $F_{j+2}=F_{j+1}+F_j$.
+We use the following conventions in Theorem~\ref{thm:main}:
+\begin{enumerate}
+  \item $j^{[m]}$ denotes $m$ positive blocks of length $j$ (omitted when $m=0$). Any permutation of the listed positive block lengths is allowed, with $g_0,\dots,g_b\ge 0$ zero blocks inserted before, between, and after the positive blocks subject to $\sum_{j=0}^b g_j=z$. The internal gap $g_j$ ($1\le j\le b-1$) lies between the $j$-th and $(j+1)$-st positive blocks.
+  \item Starting from $a_0=1$, at step $i$ a greedy \texttt{D} uses parent $(i-1,i-1)$ and a greedy \texttt{A} uses $(i-2,i-1)$. Only for the runner-up $S$ in regimes \texttt{K0} and \texttt{K1}, a single designated \texttt{A} step is replaced by the exceptional step \texttt{E}, which uses parent $(i-3,i-1)$; every other step of that chain is locally greedy on its actual prefix.
+  \item Count triples list $(\text{words},\,\text{value sequences},\,\text{parent histories})$; a single expression $N$ abbreviates $(N,N,N)$. Binomial coefficients $\binom{u}{v}$ with $v>u$ or $v<0$ are taken to be $0$.
+\end{enumerate}
+
+\begin{theorem}\label{thm:main}
+For every feasible cell $(d,f,b)$ with $d\ge b\ge 2$ and $f\ge b$, the seven disjoint regimes in Table~\ref{tab:classification} exhaust all cells and give the exact maximum endpoint $M$, second-largest distinct endpoint $S$, all achieving configurations, and exact counts of achieving words, value sequences, and parent histories.
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\caption{Complete classification of the top two endpoints $M$ and $S$ for all feasible cells $(d,f,b)$ with $d\ge b\ge 2$, $f\ge b$.}
+\label{tab:classification}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l p{3.4cm} l p{5.0cm} l@{}}
+\toprule
+Regime & $M$; positive blocks & Count($M$) & $S$; achieving rule & Count($S$) \\
+\midrule
+\texttt{K0} ($k=0$) & $2^z 3^b$; $1^{[b]}$, greedy & $B$ & $\tfrac{8}{9}M$; $1^{[b]}$, empty gap $g_j=0$, \texttt{E} at block $j{+}1$ & $\bigl(B-\binom{z+1}{b},L,L\bigr)$ \\[4pt]
+\texttt{K1} ($k=1$) & $2^z 3^{b-1}5$; $1^{[b-1]},2$, greedy & $bB$ & $\tfrac{14}{15}M$; len-$2$ at block $r\ge 2$, $g_{r-1}=0$, \texttt{E} at 1st \texttt{A} & $L$ \\[4pt]
+\texttt{U} ($2\le k\le b$) & $2^z 3^{b-k}5^k$; $1^{[b-k]},2^{[k]}$, greedy & $B\binom{b}{k}$ & $\tfrac{24}{25}M$; $1^{[b-k+1]},2^{[k-2]},3$, greedy & $Bb\binom{b-1}{k-2}$ \\[4pt]
+\texttt{T1} ($t=1$) & $40C$; $2^{[b-1]},3$, greedy & $Bb$ & $39C$; $1,2^{[b-2]},4$, greedy & $Bb(b-1)$ \\[2pt]
+\texttt{T2} ($t=2$) & $65C$; $2^{[b-1]},4$, greedy & $Bb$ & $64C$; $2^{[b-2]},3^{[2]}$, greedy & $B\binom{b}{2}$ \\[2pt]
+\texttt{T3} ($t=3$) & $105C$; $2^{[b-1]},5$, greedy & $Bb$ & $104C$; $2^{[b-2]},3,4$, greedy & $Bb(b-1)$ \\[2pt]
+\texttt{H} ($t\ge 4$) & $5CF_{t+5}$; $2^{[b-1]},t{+}2$, greedy & $Bb$ & $M-CF_{t-2}$; $2^{[b-2]},4,t$, greedy & \begin{tabular}[t]{@{}l@{}}$B\binom{b}{2}$ ($t=4$)\\$Bb(b-1)$ ($t>4$)\end{tabular} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+From any value sequence, comparing successive ratios uniquely recovers the step word $W$, and any deviation \texttt{E} is recovered as the step failing local maximality; hence distinct placements of \texttt{E} in the same word yield distinct value sequences (for instance in \texttt{K0} at $(3,3,3)$, the single word \texttt{DADADA} yields two value sequences reaching $S=24$).
+
+\begin{theorem}\label{thm:fixed-word}
+Fix any feasible finite step word $W$ (with no restriction on $b$), and let $G(W)$ be its greedy endpoint.
+For any parent history realizing the same word $W$ that deviates at least once from local greediness, its endpoint $X$ satisfies
+\begin{equation}\label{eq:14-15}
+  15X \le 14\,G(W).
+\end{equation}
+Equality holds if and only if $W$ contains a contiguous subword \texttt{DADAA} such that:
+\begin{enumerate}
+  \item at the fourth letter of this subword (step $i$ of the chain), the chosen parent pair is $(i-3,i-1)$;
+  \item every other step of the chain is locally greedy on its actual prefix; and
+  \item the fifth letter of \texttt{DADAA} is either the end of $W$ or immediately followed by \texttt{D}.
+\end{enumerate}
+In particular, equality requires a single deviation. The word $W=\texttt{DADAA}$ achieves $X=14$ against $G(W)=15$, so the factor $14/15$ is sharp across all words.
+\end{theorem}
+
+\section{Proof of Theorem~\ref{thm:fixed-word}}\label{sec:proof-fixed}
+
+Let step $i\ge 2$ have last two terms $x=a_{i-1}>y=a_{i-2}$.
+Any sum not using $x$ satisfies $a_j+a_k\le 2y$, with equality iff $j=k=i-2$ (which is a legal \texttt{A} iff $2y>x$).
+By contrast, $x+y$ satisfies $x<x+y<2x$ and exceeds $2y$.
+Hence the unique locally greedy parent pair for \texttt{A} is $(i-2,i-1)$, and for \texttt{D} is $(i-1,i-1)$.
+
+Given any prefix of length at least $2$ ending in $(y,x)$ and a suffix word $R$, the maximum endpoint achievable over $R$ is linear in $(x,y)$, say $p_R x + q_R y$.
+For the empty suffix, $(p_\varepsilon,q_\varepsilon)=(1,0)$.
+Prepending a letter gives the recurrences
+\[
+  (p_{\texttt{D}T}, q_{\texttt{D}T}) = (2p_T + q_T,\, 0),
+  \qquad
+  (p_{\texttt{A}T}, q_{\texttt{A}T}) = (p_T + q_T,\, p_T).
+\]
+By induction on the length of $R$, we have $p_R>0$ and $0\le q_R\le p_R$, and the maximum $p_R x + q_R y$ is attained if and only if every step of $R$ is locally greedy.
+
+Now consider a parent history realizing $W$ with at least one deviation, and examine its first deviation (necessarily an \texttt{A} step, since \texttt{D} has a unique legal value $2x$).
+Before this step, the prefix is greedy and must have at least three terms (with only $(1,2)$, the sole legal \texttt{A} is $1+2=3$).
+Let the last three terms of the greedy prefix be $Z<Y<U$.
+Along any greedy prefix, adjacent ratios start at $2$, reset to $2$ on \texttt{D}, and map $r\mapsto 1+1/r$ on \texttt{A}; hence every adjacent ratio lies in $[3/2,2]$.
+Let $\delta=(U+Y)-a_i>0$ be the loss at the first deviation.
+Every non-greedy legal parent sum is at most $\max(U+Z,\,2Y)$, so
+\[
+  \delta \ge \min(Y-Z,\,U-Y).
+\]
+Since $U/Y\ge 3/2$ gives $U-Y\ge Y/2$, and $Y/Z\ge 3/2$ gives $Y-Z\ge Y/3$, we obtain $\delta\ge Y/3$.
+
+Let $R$ be the suffix after this deviation, with coefficients $(p,q)=(p_R,q_R)$.
+Since the actual pair entering $R$ is $(U,\,U+Y-\delta)$, the linearity bound yields
+\[
+  X \le p(U+Y-\delta)+qU = G(W) - p\delta,
+\]
+while $q\le p$ and $U\le 2Y$ give
+\[
+  G(W) = p(U+Y) + qU \le p(2U+Y) \le 5pY \le 15p\delta.
+\]
+Combining the two inequalities gives $15X\le 15G(W)-15p\delta \le 14G(W)$, proving~\eqref{eq:14-15}.
+
+For equality, every inequality above must be tight:
+(i) the suffix $R$ is entirely locally greedy;
+(ii) $q=p$;
+(iii) $U=2Y$; and
+(iv) $\delta=Y/3$.
+If $U$ were not used as a parent at the deviation, the loss would be at least $U-Y=Y>Y/3$, impossible; hence the chosen parents are $U$ and $Y-\delta=\tfrac{2}{3}Y$.
+Because $Z\le \tfrac{2}{3}Y$, this second parent must equal $Z$ (step $i-3$), with $Y/Z=3/2$.
+In a greedy prefix, $Y/Z=3/2$ occurs only at a greedy \texttt{A} immediately following ratio $2$, and ratio $2$ occurs only at \texttt{D}.
+Thus the four terms up to the deviation are $(h,2h,3h,6h)$ produced by \texttt{DAD}, and the deviated term is $2h+6h=8h$ with unique parent pair $(i-3,i-1)$.
+Finally, from the coefficient recurrences, $q_R=p_R$ holds if and only if $R=\texttt{A}T$ with $q_T=0$, i.e.\ $T$ is empty or begins with \texttt{D}.
+Hence the subword is \texttt{DADAA} followed by end-of-word or \texttt{D}.
+Conversely, under these conditions the fifth step gives $8h+6h=14h$ against greedy $9h+6h=15h$; if the word ends there, $X/G(W)=14/15$, and if the next letter is \texttt{D}, both chains double to $28h$ and $30h$, resetting the ratio to $14/15$ across both last terms so that subsequent greedy steps preserve $14/15$.\qed
+
+\begin{remark}[Boundary examples for Theorem~\ref{thm:fixed-word}]
+On $W=\texttt{DADAA}$, the greedy chain is $(1,2,3,6,9,15)$.
+Choosing parent $(1,3)$ at step $4$ yields $(1,2,3,6,8,14)$.
+Keeping the prefix through step $4$ and changing the step-$5$ parent to $(1,4)$ drops the endpoint to $2+8=10$; changing the final letter to \texttt{D} ($W=\texttt{DADAD}$) yields $16/18=8/9$.
+Appending \texttt{D} to \texttt{DADAA} preserves $28/30=14/15$, whereas appending a greedy \texttt{A} gives $22/24<14/15$.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof-main}
+
+Starting from entry value $u$, a greedy block $\texttt{D}\texttt{A}^\ell$ produces $u,2u,3u,5u,\dots$, multiplying $u$ by $F_{\ell+3}$ (in particular by $F_3=2$ for a zero block $\ell=0$).
+Thus
+\[
+  G(W) = \prod_{i=1}^d F_{\ell_i+3}.
+\]
+By Theorem~\ref{thm:fixed-word}, any deviation strictly reduces the endpoint below $G(W)$, so the maximum $M$ in every cell is attained solely by greedy chains.
+
+\subsection{Low regimes \texttt{K0} ($k=0$) and \texttt{K1} ($k=1$)}
+
+In \texttt{K0}, every word has $b$ blocks of length $1$ and $z$ zero blocks, so $G(W)=2^z 3^b=M$ for all $B=\binom{d}{b}$ words.
+Thus $S$ must arise from a deviation at some \texttt{DA} block with entry $x$.
+The new term exceeds $2x$, so one parent must be $2x$.
+If $x=1$ (the first block), no non-greedy legal \texttt{A} exists.
+Otherwise, letting $p<x$ be the term preceding $x$, the largest non-greedy value is $2x+p$, and since the remaining word starts with \texttt{D} or is empty, the maximal final ratio is $(2+p/x)/3$.
+If the immediately preceding block was a zero block ($g_{j}=0$ fails), $p/x=1/2$ gives ratio $5/6$; if it had length $1$ (an empty internal gap $g_j=0$), $p/x=2/3$ gives the unique maximum ratio $8/9$, with local sequence $(h,2h,3h,6h,8h)$ and unique parent pair $(i-3,i-1)$.
+Any subsequent deviation strictly lowers the endpoint.
+Counting placements of $z$ zero blocks with one chosen internal gap $g_j=0$ ($b-1$ choices for $j$, $\binom{d-1}{b-1}$ allocations of the remaining $z$ zeros across $b$ gaps) gives $L=(b-1)\binom{d-1}{b-1}$ value sequences and parent histories.
+The number of words containing at least one empty internal gap is $B-\binom{z+1}{b}$ (subtracting words where all $b-1$ internal gaps are nonempty).
+
+In \texttt{K1}, every word has one block of length $2$, $b-1$ blocks of length $1$, and $z$ zero blocks, so $G(W)=2^z 3^{b-1}5=M$ for all $bB$ words.
+By Theorem~\ref{thm:fixed-word}, every deviated chain satisfies $X\le \tfrac{14}{15}M$, and equality holds iff a length-$1$ block is immediately followed (with $g_{r-1}=0$) by the unique length-$2$ block (forming \texttt{DADAA}, necessarily followed by \texttt{D} or end-of-word), with \texttt{E} at the first \texttt{A} of the length-$2$ block and \texttt{G} elsewhere.
+Because the length-$2$ block is unique, choosing $r\in\{2,\dots,b\}$ and distributing $z$ zeros into the $b$ remaining gaps yields $L$ words, value sequences, and parent histories.
+
+\subsection{Uniform regime \texttt{U} ($2\le k\le b$)}
+
+Write each positive block length as $\ell=1+e$ with excess $e\ge 0$, so $\sum e = k$.
+Set $r(e)=F_{e+4}/\bigl(3(5/3)^e\bigr)$ and $M_0=2^z 3^{b-k}5^k$.
+Then $G(W)=M_0\prod r(e)$, with $r(0)=r(1)=1$ and recurrence
+\[
+  r(e) = \frac{3}{5}r(e-1) + \frac{9}{25}r(e-2).
+\]
+Since $\tfrac{3}{5}+\tfrac{9}{25}=\tfrac{24}{25}$, induction yields $r(2)=\tfrac{24}{25}$ and $r(e)<\tfrac{24}{25}$ for all $e\ge 3$.
+Therefore $\prod r(e)=1$ iff every $e\in\{0,1\}$ (giving $M=M_0$ via $1^{[b-k]},2^{[k]}$, count $B\binom{b}{k}$), and the second-largest product is $\tfrac{24}{25}$ iff exactly one excess equals $2$ and the rest lie in $\{0,1\}$ (giving $S=\tfrac{24}{25}M$ via $1^{[b-k+1]},2^{[k-2]},3$, count $Bb\binom{b-1}{k-2}$).
+Since $2\le k\le b$, both configurations exist.
+By Theorem~\ref{thm:fixed-word}, any deviated chain satisfies $X\le \tfrac{14}{15}M = S - \tfrac{2}{75}M < S$, so both top layers are purely greedy.
+
+\subsection{High regimes \texttt{T1}--\texttt{T3} and \texttt{H} ($t=f-2b\ge 1$)}
+
+Consider two local exchanges on pairs of positive block lengths:
+\begin{align*}
+  (1,v)\to (2,v-1)\quad (v\ge 3):&\qquad F_5 F_{v+2} - F_4 F_{v+3} = 5F_{v+2}-3F_{v+3} = F_{v-2} > 0,\\
+  (2+p,2+q)\to (2,2+p+q)\quad (p,q\ge 1):&\qquad 5F_{p+q+5} - F_{p+5}F_{q+5} = F_p F_q > 0,
+\end{align*}
+where the second identity holds because both sides satisfy the Fibonacci recurrence in $p$ and in $q$ and agree at $(p,q)\in\{0,1\}^2$.
+Since $f>2b$, eliminating all length-$1$ blocks and then coalescing all excesses above $2$ into a single block shows that the unique maximizing multiset of positive block lengths is $2^{[b-1]},t+2$, giving $M=5CF_{t+5}$ with $Bb$ greedy words.
+
+Any other multiset admits one of the two strictly improving moves; a runner-up greedy multiset must reach the maximum in a single move.
+Reversing every single improving move from $2^{[b-1]},t+2$ yields three candidate families, with loss $(M-G)/C$:
+\begin{enumerate}
+  \item $(2,t+2)\leftarrow(1,t+3)$: loss $F_{t+1}$;
+  \item $(2,2)\leftarrow(1,3)$ (when $b\ge 3$): loss $F_{t+5}/5$;
+  \item $(2,t+2)\leftarrow(2+p,2+q)$ with $p+q=t$, $p,q\ge 1$: loss $F_p F_q$.
+\end{enumerate}
+For $t=1$, only Family~(1) is available, giving minimal loss $1$ and $S=39C$ via $1,2^{[b-2]},4$ (\texttt{T1}).
+For $t=2$ and $t=3$, Family~(3) with $(p,q)=(1,1)$ and $\{1,2\}$ respectively achieves the unique minimal loss $1$, giving \texttt{T2} ($64C$) and \texttt{T3} ($104C$).
+For $t\ge 4$: in Family~(3), if $\min(p,q)=1$ then $F_p F_q=F_{t-1}>F_{t-2}$; if $p,q\ge 2$ then the Fibonacci addition identity gives $F_p F_q - F_{t-2}=F_{p-2}F_{q-2}\ge 0$, with equality iff $\min(p,q)=2$, yielding the unique pair $(4,t)$ and loss $F_{t-2}$.
+Families~(1) and~(2) strictly exceed $F_{t-2}$ since $F_{t+1}>F_{t-2}$ and $F_{t+5}=13F_{t-1}+8F_{t-2}>5F_{t-2}$.
+Thus for $t\ge 4$, $S=M-CF_{t-2}$ via $2^{[b-2]},4,t$ (with multiplicity $B\binom{b}{2}$ when $t=4$ because the two lengths equal $4$, and $Bb(b-1)$ when $t>4$).
+
+Finally, in \texttt{T1}--\texttt{T3}, $15S-14M = M-15C \ge 25C > 0$, and in \texttt{H}, $S-\tfrac{14}{15}M = C\bigl(\tfrac{1}{3}F_{t+5}-F_{t-2}\bigr)>0$.
+By Theorem~\ref{thm:fixed-word}, no deviated chain reaches $S$, so both top layers are purely greedy and each word has a unique value sequence and unique parent history.\qed
+
+\section{Scope, verification, and relation to prior work}\label{sec:scope}
+
+\subsection{Scope and computational verification}
+
+Theorem~\ref{thm:main} ranks chains within a fixed cell $(d,f,b)$ ($d\ge b\ge 2$, $f\ge b$).
+It makes no claim about unconstrained-block maxima or shortest addition chain lengths $\ell(n)$ for a fixed target $n$: for example, at $(d,f)=(2,8)$, the unconstrained maximum is $178$ (one block), the $b=2$ maximum is $170$ (reached in $10$ steps by $2$ chains), whereas the shortest chains for target $170$ have length $9$ ($24$ value sequences).
+
+The accompanying package independently enumerates and verifies 69 table entries across five families (63 distinct cells, 138 ranks, 1,681 parent histories, 26,158 step parent pairs; complete tables in \texttt{TABLES.md}).
+Table~\ref{tab:sample} displays representative cells across the seven regimes; running \texttt{python3 -B check\_packet.py} and \texttt{python3 -OB check\_packet.py} replays all 138 ranks and 1,681 histories from scratch and checks Table~\ref{tab:sample} and \texttt{TABLES.md} against exact reference witnesses.
+
+\begin{table}[h]
+\centering
+\caption{Representative finite cells verified by exhaustive parent-history enumeration (full 69-cell table in \texttt{TABLES.md}).}
+\label{tab:sample}
+\small
+% BEGIN_SAMPLE_TABLE
+\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+Regime & Source & $(d,f,b)$ & Rank & Endpoint & Words & Seq. & Hist. \\
+\midrule
+\texttt{K0} & \texttt{f-b0-to-1} & $(3,3,3)$ & 1 & 27 & 1 & 1 & 1 \\
+\texttt{K0} & \texttt{f-b0-to-1} & $(3,3,3)$ & 2 & 24 & 1 & 2 & 2 \\
+\texttt{K1} & \texttt{t-minus-1} & $(2,3,2)$ & 1 & 15 & 2 & 2 & 2 \\
+\texttt{K1} & \texttt{t-minus-1} & $(2,3,2)$ & 2 & 14 & 1 & 1 & 1 \\
+\texttt{U} & \texttt{t0-to-3} & $(2,4,2)$ & 1 & 25 & 1 & 1 & 1 \\
+\texttt{U} & \texttt{t0-to-3} & $(2,4,2)$ & 2 & 24 & 2 & 2 & 2 \\
+\texttt{T1} & \texttt{t0-to-3} & $(2,5,2)$ & 1 & 40 & 2 & 2 & 2 \\
+\texttt{T1} & \texttt{t0-to-3} & $(2,5,2)$ & 2 & 39 & 2 & 2 & 2 \\
+\texttt{T2} & \texttt{t0-to-3} & $(2,6,2)$ & 1 & 65 & 2 & 2 & 2 \\
+\texttt{T2} & \texttt{t0-to-3} & $(2,6,2)$ & 2 & 64 & 1 & 1 & 1 \\
+\texttt{T3} & \texttt{t0-to-3} & $(2,7,2)$ & 1 & 105 & 2 & 2 & 2 \\
+\texttt{T3} & \texttt{t0-to-3} & $(2,7,2)$ & 2 & 104 & 2 & 2 & 2 \\
+\texttt{H} & \texttt{t4-to-8} & $(2,8,2)$ & 1 & 170 & 2 & 2 & 2 \\
+\texttt{H} & \texttt{t4-to-8} & $(2,8,2)$ & 2 & 169 & 1 & 1 & 1 \\
+\texttt{H} & \texttt{t4-to-8} & $(5,16,4)$ & 1 & 58250 & 20 & 20 & 20 \\
+\texttt{H} & \texttt{t4-to-8} & $(5,16,4)$ & 2 & 57850 & 60 & 60 & 60 \\
+\bottomrule
+\end{tabular}
+% END_SAMPLE_TABLE
+\end{table}
+
+Independent blind derivations and second-stage comparisons were completed for \texttt{K0}, \texttt{K1}, \texttt{U} (including the two $k=5$ cells $(8,13,8)$ and $(9,13,8)$, 3,360 histories), \texttt{H} (45 cells), and Theorem~\ref{thm:fixed-word} (all 511 words of length $0$--$8$, 337,838 parent histories).
+In addition, regime \texttt{H} ($t\ge 4$) and Theorem~\ref{thm:fixed-word} (bound, sharpness, both directions of equality, and prefix-preserving extensions) were formally checked in Lean~4.35.0; regimes \texttt{K0}, \texttt{K1}, \texttt{U}, and \texttt{T1}--\texttt{T3} are established by the analytic proofs above together with independent verification and exhaustive replay, without a unified global Lean formalization.
+Full verification details are recorded in \texttt{VERIFICATION-RECORD.md} and \texttt{claims.json}.
+
+\subsection{Relation to prior work}
+
+Sch\"onhage~\cite{Schonhage1975} bounded the endpoint of a chain with $d$ doublings and $f$ nondoublings (called \emph{small steps} there; cf.\ Thurber~\cite{Thurber1973} for a distinct convention) by $n\le 2^d\varphi^f$, where $\varphi=(1+\sqrt{5})/2$.
+Flammenkamp~\cite{Flammenkamp1991} (Appendix~A) showed that applying greedy \texttt{A} steps along a fixed \texttt{D}/\texttt{A} word dominates any chain with the same word componentwise, yielding our block-product formula $G(W)=\prod_i F_{\ell_i+3}$.
+For the unconstrained-block maximum $2^{d-1}F_{f+3}$ (attained by $\texttt{D}^d\texttt{A}^f$, which has a single block $b=1$ when $f>0$), the source whose formula and extremal example were directly read and checked here is Masierak~\cite{Masierak2026} (Lemma~S6.1).
+Knuth~\cite{Knuth1997} (\S4.6.3, Theorem~A and exercises, 3rd ed., pp.~467--468, 483--484; 2nd ed., p.~448 cited via~\cite{Flammenkamp1991}) was not read directly from the original pages; accordingly, priority for the unconstrained maximum $2^{d-1}F_{f+3}$ as well as for the fixed-$b$ classification is reserved.
+
+De Koninck, Doyon and Verreault~\cite{DDV25,DDV26} also partition chains by nondoubling block lengths and study left-shift operations that preserve length and endpoint while potentially changing $b$.
+Clift~\cite{Clift2011} (Theorem~A, citing Flammenkamp~\cite{Flammenkamp1999}, Lemma~2; the 1999 article was not read directly) studies minimal-length chains for a fixed target $n$, a different quantification from fixing $(d,f,b)$.
+
+\paragraph{AI assistance.}
+This manuscript is a preprint.
+AI systems assisted with proofs, independent blind verification, formalization checks, literature searches, replay code, and drafting of the prose and LaTeX source.
+The author reviewed the mathematical statements, scope caveats, attributions, and verified outputs, and takes full responsibility for the work.
+
+\begin{thebibliography}{9}
+
+\bibitem{Schonhage1975}
+A.~Sch\"onhage, \emph{A Lower Bound for the Length of Addition Chains},
+Theoret.\ Comput.\ Sci.\ \textbf{1} (1975), 1--12.
+
+\bibitem{Thurber1973}
+E.~G.~Thurber, \emph{The Scholz--Brauer Problem on Addition Chains},
+Pacific J.\ Math.\ \textbf{49} (1973), 229--242.
+
+\bibitem{Flammenkamp1991}
+A.~Flammenkamp, \emph{Drei Beitr\"age zur diskreten Mathematik: Additionsketten, No-Three-in-Line-Problem, Sociable Numbers},
+Diplomarbeit, Universit\"at Bielefeld (1991), Anhang~A, pp.~22--23.
+
+\bibitem{Flammenkamp1999}
+A.~Flammenkamp, \emph{Integers with a small number of minimal addition chains},
+Discrete Math.\ \textbf{205} (1999), 221--227 (cited via~\cite{Clift2011}, p.~271).
+
+\bibitem{Knuth1997}
+D.~E.~Knuth, \emph{The Art of Computer Programming, Vol.~2: Seminumerical Algorithms},
+3rd ed., Addison--Wesley (1997), \S4.6.3, pp.~461--485 (original pages unread; 2nd ed.\ p.~448 cited via~\cite{Flammenkamp1991}).
+
+\bibitem{Clift2011}
+N.~M.~Clift, \emph{Calculating optimal addition chains},
+Computing \textbf{91} (2011), 265--284.
+
+\bibitem{DDV25}
+J.-M.~De Koninck, N.~Doyon, and W.~Verreault, \emph{On the minimal length of addition chains},
+\arx{2504.07332v1} (2025), \S4.6.
+
+\bibitem{DDV26}
+J.-M.~De Koninck, N.~Doyon, and W.~Verreault, \emph{On the distribution of the minimal length of addition chains},
+\arx{2609.28374v1} (2026), Lemmas~11--12.
+
+\bibitem{Masierak2026}
+P.~Masierak, \emph{Effective Stabilization of Shortest Addition Chains under Repeated Doubling},
+\arx{2611.37265v1} (2026), Lemma~S6.1.
+
+\end{thebibliography}
+
+\end{document}

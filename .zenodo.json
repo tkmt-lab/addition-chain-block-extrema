@@ -1,0 +1,22 @@
+{
+  "title": "Top two endpoints of addition chains with a fixed number of nondoubling blocks",
+  "upload_type": "publication",
+  "publication_type": "article",
+  "publication_date": "2026-12-18",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Takimoto, Tatsuhiko",
+      "affiliation": "Independent researcher"
+    }
+  ],
+  "description": "For addition chains starting at 1 with d doublings, f nondoubling steps, and exactly b >= 2 maximal contiguous nondoubling blocks (allowing arbitrary earlier parent pairs), we classify across all feasible cells (d >= b >= 2, f >= b) the maximum endpoint M, the second-largest distinct endpoint S, all achieving configurations, and exact counts of words, value sequences, and unordered parent histories. Across b+2 <= f <= 2b, S = 24M/25 uniformly and all achieving chains are locally greedy; for f=b and f=b+1, S = 8M/9 and 14M/15 arise from a single characterized non-greedy step; for f > 2b, four explicit Fibonacci regimes complete the classification. A sharp fixed-word deviation theorem (valid without block-count restriction) proves 15X <= 14 G(W) for every non-greedy chain realizing W, characterizing equality by a single deviation inside DADAA. Standalone replay scripts reproduce all 69 table entries (138 ranks, 1,681 parent histories, 26,158 step parent pairs). AI systems assisted with proofs, verification, literature searches, replay code, and drafting. Article and data are licensed under CC BY 4.0, software and CI under Apache-2.0.",
+  "license": "cc-by-4.0",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/tkmt-lab/addition-chain-block-extrema",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ]
+}
